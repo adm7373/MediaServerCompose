@@ -1,5 +1,8 @@
 .env
 
+# Local VPN configuration files contain private keys and must never be committed.
+*-wg-*.conf
+
 # Runtime config/data written by containers on first boot (never commit).
 # NOTE: glances/ holds tracked config (glances.conf) and is NOT ignored.
 # Tracked on purpose: homepage/services.yaml + homepage/settings.yaml
