@@ -53,7 +53,7 @@ This validation process was specifically designed to:
    - SpeedTest Tracker
 3. **Organization**:
    - Organizr (service dashboard)
-   - Jackett (indexer management)
+   - Prowlarr (indexer management)
 
 ## Validation Process Overview
 The following logs detail our systematic testing process, including directory setup, configuration validation, service startup testing, and cleanup procedures. Each step was documented with its outcome and any issues encountered, providing a comprehensive record of the validation process.
@@ -75,7 +75,7 @@ The following logs detail our systematic testing process, including directory se
 - sonarr/config
 - overseerr/config
 - tautulli/config
-- jackett/config
+- prowlarr/config
 - sabnzbd/config
 - organizr/config
 - monitorr/config
@@ -125,7 +125,7 @@ Reviewed and updated service configurations:
      - ./test/media/movies:/movies
      - ./test/downloads:/downloads
 
-3. Jackett Service:
+3. Prowlarr Service:
    - Verified correct configuration
    - Confirmed test/downloads path mapping
 
@@ -162,7 +162,7 @@ Service Status:
 5. TV Management (sonarr): Running
 6. Media Requests (overseerr): Running
 7. Plex Monitoring (tautulli): Running
-8. Torrent Indexer (jackett): Running
+8. Torrent Indexer (prowlarr): Running
 9. Usenet (sabnzbd): Running
 10. Dashboard (organizr): Running
 11. System Monitoring (monitorr): Running with platform warning
@@ -182,7 +182,7 @@ Results:
 - Sonarr (8989)
 - Overseerr (5055)
 - Tautulli (8181)
-- Jackett (9117)
+- Prowlarr (9696)
 - SABnzbd (8081)
 - Organizr (8096)
 - Monitorr (8097)
@@ -307,7 +307,7 @@ Results:
 5. TV Management (sonarr)
 6. Media Requests (overseerr)
 7. Plex Monitoring (tautulli)
-8. Torrent Indexer (jackett)
+8. Torrent Indexer (prowlarr)
 9. Usenet Downloader (sabnzbd)
 10. Dashboard (organizr)
 11. System Monitoring (monitorr)

@@ -1,6 +1,6 @@
 # DuffPlex Personal Media Server Stack
 
-A complete, **VPN-tunnelled media server** in one repo: request, download (through WireGuard), organize, extract, and stream — Plex, Radarr, Sonarr, Seerr, qBittorrent, SABnzbd, Jackett, and more, all in containers, started with a single `docker compose up`.
+A complete, **VPN-tunnelled media server** in one repo: request, download (through WireGuard), organize, extract, and stream — Plex, Radarr, Sonarr, Seerr, qBittorrent, SABnzbd, Prowlarr, and more, all in containers, started with a single `docker compose up`.
 
 ## Why This Stack
 
@@ -8,7 +8,7 @@ Battle-tested on a Raspberry Pi 5 and designed around a few deliberate principle
 
 - **VPN-first by default** — qBittorrent and SABnzbd run inside Gluetun's WireGuard (Mullvad) network namespace, so torrent and Usenet traffic is always tunneled — no leaks to your home IP — with a continuous healthcheck on the tunnel itself.
 - **Works out of the box** — static API keys in `.env` pre-wire Radarr, Sonarr, and Unpackerr to each other, and Homepage ships with a ready-made `services.yaml` including live service healthchecks. No copy-pasting API keys between web UIs.
-- **One request → watched movie** — Seerr requests flow automatically through Radarr/Sonarr → Jackett → qBittorrent/SABnzbd → Unpackerr (auto-extraction) → Plex. The whole chain runs with zero manual steps.
+- **One request → watched movie** — Seerr requests flow automatically through Radarr/Sonarr → Prowlarr → qBittorrent/SABnzbd → Unpackerr (auto-extraction) → Plex. The whole chain runs with zero manual steps.
 - **Honest about the Pi** — built explicitly for a Pi 5 with no GPU: no fake transcoding flags, documented software-transcoding caveats, and a service lineup sized for 4–8 GB of RAM (lightweight Glances metrics instead of a heavy monitoring stack, log rotation on the busiest services).
 - **Everything in one `.env`** — secrets, user IDs, timezone, media paths, VPN keys, and API keys live in a single git-ignored file, with a fully commented `.env.example` template.
 - **External-storage friendly** — media and download paths are host variables, so it's designed for SSD/NVMe/mergerfs mounts from day one, not for stuffing media onto the boot drive.
@@ -48,7 +48,7 @@ Battle-tested on a Raspberry Pi 5 and designed around a few deliberate principle
   - [Radarr](#radarr-port-7878)
   - [Sonarr](#sonarr-port-8989)
   - [Seerr](#seerr-port-5055)
-  - [Jackett](#jackett-port-9117)
+  - [Prowlarr](#prowlarr-port-9696)
   - [SABnzbd](#sabnzbd-port-8081)
   - [Tautulli](#tautulli-port-8181)
   - [Homepage](#homepage-port-3002)
@@ -97,7 +97,7 @@ Instead of managing each service separately, you can start/stop/update everythin
    Edit `.env` with your user IDs, timezone, media paths, and Mullvad VPN keys (see [Configuration](#configuration)).
 4. Create the required directories:
    ```bash
-   mkdir -p {plex,radarr,sonarr,seerr,tautulli,jackett,sabnzbd,qbt,unpackerr}/config backup
+   mkdir -p {plex,radarr,sonarr,seerr,tautulli,prowlarr,sabnzbd,qbt,unpackerr}/config backup
    ```
 5. Start everything:
    ```bash
@@ -160,7 +160,7 @@ The media server stack is built with a microservices architecture where each com
   - Bandwidth scheduling and management
 
 #### Search & Indexing
-- **Jackett**: Torrent indexer proxy
+- **Prowlarr**: Indexer manager and proxy
   - Unifies multiple torrent sites
   - Provides standardized search API
   - Manages tracker credentials
@@ -196,7 +196,7 @@ The media server stack is built with a microservices architecture where each com
 
 1. **Media Request Flow**:
    ```
-   User → Seerr → Radarr/Sonarr → Jackett → Download Clients → Media Library → Plex
+   User → Seerr → Radarr/Sonarr → Prowlarr → Download Clients → Media Library → Plex
    ```
 
 2. **Download Security Flow**:
@@ -310,7 +310,7 @@ If you choose not to use VPN:
 1. **Start the Stack**:
    ```bash
    # Create required directories
-   mkdir -p {plex,radarr,sonarr,seerr,tautulli,jackett,sabnzbd,qbt,unpackerr}/config backup/config
+   mkdir -p {plex,radarr,sonarr,seerr,tautulli,prowlarr,sabnzbd,qbt,unpackerr}/config backup/config
 
    # Start all services
    docker-compose up -d
@@ -331,7 +331,7 @@ If you choose not to use VPN:
    - Sonarr: http://localhost:8989
    - Seerr: http://localhost:5055
    - Tautulli: http://localhost:8181
-   - Jackett: http://localhost:9117
+   - Prowlarr: http://localhost:9696
    - SABnzbd: http://localhost:8081
    - qBittorrent: http://localhost:8080 (or via VPN: http://localhost:8888/qbittorrent)
    - Homepage: http://localhost:3002
@@ -352,12 +352,12 @@ If you choose not to use VPN:
 4. **Post-Launch Configuration**:
    - Configure Plex libraries and media paths
    - Set up Radarr/Sonarr quality profiles
-   - Configure Jackett indexers
+   - Configure Prowlarr indexers
    - Test VPN connectivity through Gluetun
    - Configure service interconnections:
      1. Add Plex to Seerr (Settings → Plex → Add Server)
      2. Add Radarr/Sonarr to Seerr (Settings → Radarr/Sonarr → Add Server)
-     3. Add Jackett indexers to Radarr/Sonarr (Settings → Indexers → Add → Torznab → Custom)
+     3. Connect Prowlarr to Radarr/Sonarr using Prowlarr's Apps settings
      4. Add download clients to Radarr/Sonarr:
         - qBittorrent via Gluetun (host: gluetun, port: 8080)
         - SABnzbd (host: sabnzbd, port: 8080)
@@ -455,7 +455,7 @@ If you choose not to use VPN:
 2. Set your password
 3. Add root folder: `/movies`
 4. Configure quality profiles
-5. Add indexers (via Jackett)
+5. Add indexers (via Prowlarr)
 6. Connect download clients:
    - qBittorrent via Gluetun proxy (use the password you set in qBittorrent)
    - SABnzbd for Usenet
@@ -466,7 +466,7 @@ If you choose not to use VPN:
 2. Set your password
 3. Add root folder: `/tv`
 4. Configure quality profiles
-5. Add indexers (via Jackett)
+5. Add indexers (via Prowlarr)
 6. Connect download clients:
    - qBittorrent via Gluetun proxy (use the password you set in qBittorrent)
    - SABnzbd for Usenet
@@ -479,10 +479,10 @@ If you choose not to use VPN:
 4. Configure user access
 5. Set up request limits
 
-### Jackett (Port 9117)
+### Prowlarr (Port 9696)
 
-1. Access Jackett at `http://localhost:9117`
-2. Add indexers
+1. Access Prowlarr at `http://localhost:9696`
+2. Add indexers and connect your Radarr/Sonarr applications
 3. Note the API key
 4. Configure FlareSolverr if needed:
    - FlareSolverr API URL: `http://flaresolverr:8191`
@@ -566,7 +566,7 @@ Because static API keys are defined in `.env` and injected into `radarr` and `so
 | Sonarr            | 8989  | TV show management                  |
 | Seerr             | 5055  | Request management (Overseerr/Jellyseerr) |
 | Tautulli          | 8181  | Plex statistics                     |
-| Jackett           | 9117  | Torrent indexer                     |
+| Prowlarr          | 9696  | Indexer manager and proxy           |
 | FlareSolverr      | 8191  | Cloudflare bypass proxy for indexers |
 | SABnzbd           | 8081  | Usenet downloader                   |
 | qBittorrent       | 8080  | Torrent client (via VPN)            |

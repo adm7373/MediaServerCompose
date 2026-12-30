@@ -72,11 +72,11 @@
         description: TV show manager
         siteMonitor: http://sonarr:8989/ping
 
-    - Jackett:
-        icon: jackett.png
-        href: http://nas.local:9117
-        description: Indexer proxy
-        siteMonitor: http://jackett:9117
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://nas.local:9696
+        description: Indexer manager and proxy
+        siteMonitor: http://prowlarr:9696
 
     - SABnzbd:
         icon: sabnzbd.png
